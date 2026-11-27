@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep catalog definitions and sample progress in a browser-safe data module, with tests for release membership and filtering, so presentation does not imply connected account data.
+- Use distinct dashboard, catalog, and progress routes inside a shared root shell; keep catalog filters in URL search state for navigable views.
+- Keep bookmark selections in the shared shell's session state until authenticated persistence is commissioned; never imply that sample data is a real learner account.
