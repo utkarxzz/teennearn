@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, ArrowRight, BookOpen, Bookmark, Check, CheckCircle2, ChevronRight, CircleHelp, Coins, Flame, Globe2, GraduationCap, LayoutDashboard, ListFilter, LockKeyhole, Medal, Search, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Users, Zap } from "lucide-react";
+import { CandlestickChart, Gamepad2, Trophy, ArrowUpRight, ArrowRight, BookOpen, Bookmark, Check, CheckCircle2, ChevronRight, CircleHelp, Coins, Flame, Globe2, GraduationCap, LayoutDashboard, ListFilter, LockKeyhole, Medal, Search, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { modules, learningProgress, completionPercent, sampleActivity, type Module } from "@/lib/teenearn-data";
@@ -19,17 +19,25 @@ export function TeenEarnShell({ children }: { children: ReactNode }) {
     { name: "Module catalog", to: "/modules" as const, icon: BookOpen },
     { name: "My progress", to: "/progress" as const, icon: TrendingUp },
   ];
+  const release2 = [
+    { name: "Academy & Arcade", to: "/arcade" as const, icon: Gamepad2 },
+    { name: "Trade Lab", to: "/trade-lab" as const, icon: CandlestickChart },
+    { name: "Pattern Lab", to: "/pattern-lab" as const, icon: Sparkles },
+    { name: "Challenges", to: "/achievements" as const, icon: Trophy },
+  ];
   return <SavedContext.Provider value={{ saved, toggle: (id) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]) }}>
     <div className="app-shell">
       <aside className="sidebar">
         <Link to="/" className="brand"><span className="brand-symbol"><TrendingUp size={22} /></span><span>Teen<span className="text-primary">Earn</span><small>THINK · LEARN · EARN</small></span></Link>
         <div className="nav-label">YOUR LEARNING SPACE</div>
         <nav className="main-nav">{nav.map(({ name, to, icon: Icon }) => <Button key={to} variant="ghost" asChild><Link to={to} search={to === "/modules" ? { q: "", filter: "all" } : {}} className={location.pathname === to ? "nav-link active" : "nav-link"}><Icon size={19} />{name}{location.pathname === to && <span className="active-dot" />}</Link></Button>)}</nav>
+        <div className="nav-label nav-spacer">RELEASE 2 PREVIEW</div>
+        <nav className="main-nav">{release2.map(({ name, to, icon: Icon }) => <Button key={to} variant="ghost" asChild><Link to={to} className={location.pathname === to ? "nav-link active" : "nav-link"}><Icon size={19} />{name}{location.pathname === to && <span className="active-dot" />}</Link></Button>)}</nav>
         <div className="nav-label nav-spacer">YOUR COLLECTION</div>
         <Button variant="ghost" asChild><Link to="/modules" search={{ q: "", filter: "saved" }} className="nav-link"><Bookmark size={19} />Saved modules<span className="nav-count">{saved.length}</span></Link></Button>
         <div className="sidebar-bottom"><div className="safety-note"><ShieldCheck size={20} /><div>A safe space to grow<small>Learn with confidence.</small></div></div><Button variant="ghost" className="nav-link" onClick={() => setHelp(true)}><CircleHelp size={19} />Help & safety</Button><div className="learner-account"><span className="avatar">A</span><div>Alex Morgan<small>Sample learner</small></div><LockKeyhole size={14} /></div></div>
       </aside>
-      <div className="main-shell"><header className="topbar"><span className="breadcrumb">Your learning space <ChevronRight size={14} /><strong>{location.pathname === "/modules" ? "Module catalog" : location.pathname === "/progress" ? "My progress" : "Dashboard"}</strong></span><div className="topbar-actions"><span className="sample-tag"><span />Sample account</span><span className="language-tag"><Globe2 size={15} /> EN</span><span className="avatar small">A</span></div></header><main className="main-content">{children}</main><footer className="app-footer"><span>Small steps. Real-world confidence.</span><span><ShieldCheck size={13} />Virtual rewards only · No real-money trading</span></footer></div>
+      <div className="main-shell"><header className="topbar"><span className="breadcrumb">Your learning space <ChevronRight size={14} /><strong>{[...nav, ...release2].find((item) => item.to === location.pathname)?.name ?? "Dashboard"}</strong></span><div className="topbar-actions"><span className="sample-tag"><span />Sample account</span><span className="language-tag"><Globe2 size={15} /> EN</span><span className="avatar small">A</span></div></header><main className="main-content">{children}</main><footer className="app-footer"><span>Small steps. Real-world confidence.</span><span><ShieldCheck size={13} />Virtual rewards only · No real-money trading</span></footer></div>
     </div>
     <Dialog open={help} onOpenChange={setHelp}><DialogContent><DialogTitle>Learning, with peace of mind</DialogTitle><DialogDescription>TeenEarn is an educational learning space.</DialogDescription><p className="text-sm text-muted-foreground">The account and progress on these pages are sample data. Coins are virtual, not money. Guardian linking, sign-in, moderation, and saved progress across visits are planned for Release 1 but are not connected in this catalog preview.</p><div className="privacy-line"><ShieldCheck size={20} />Learner profiles are private by default.</div></DialogContent></Dialog>
   </SavedContext.Provider>;

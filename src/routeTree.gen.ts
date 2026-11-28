@@ -10,12 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AchievementsRouteImport } from './routes/achievements'
+import { Route as ArcadeRouteImport } from './routes/arcade'
 import { Route as ModulesRouteImport } from './routes/modules'
+import { Route as PatternLabRouteImport } from './routes/pattern-lab'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as TradeLabRouteImport } from './routes/trade-lab'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AchievementsRoute = AchievementsRouteImport.update({
+  id: '/achievements',
+  path: '/achievements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArcadeRoute = ArcadeRouteImport.update({
+  id: '/arcade',
+  path: '/arcade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModulesRoute = ModulesRouteImport.update({
@@ -23,40 +37,88 @@ const ModulesRoute = ModulesRouteImport.update({
   path: '/modules',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatternLabRoute = PatternLabRouteImport.update({
+  id: '/pattern-lab',
+  path: '/pattern-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TradeLabRoute = TradeLabRouteImport.update({
+  id: '/trade-lab',
+  path: '/trade-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/achievements': typeof AchievementsRoute
+  '/arcade': typeof ArcadeRoute
   '/modules': typeof ModulesRoute
+  '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
+  '/trade-lab': typeof TradeLabRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/achievements': typeof AchievementsRoute
+  '/arcade': typeof ArcadeRoute
   '/modules': typeof ModulesRoute
+  '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
+  '/trade-lab': typeof TradeLabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/achievements': typeof AchievementsRoute
+  '/arcade': typeof ArcadeRoute
   '/modules': typeof ModulesRoute
+  '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
+  '/trade-lab': typeof TradeLabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/modules' | '/progress'
+  fullPaths:
+    | '/'
+    | '/achievements'
+    | '/arcade'
+    | '/modules'
+    | '/pattern-lab'
+    | '/progress'
+    | '/trade-lab'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/modules' | '/progress'
-  id: '__root__' | '/' | '/modules' | '/progress'
+  to:
+    | '/'
+    | '/achievements'
+    | '/arcade'
+    | '/modules'
+    | '/pattern-lab'
+    | '/progress'
+    | '/trade-lab'
+  id:
+    | '__root__'
+    | '/'
+    | '/achievements'
+    | '/arcade'
+    | '/modules'
+    | '/pattern-lab'
+    | '/progress'
+    | '/trade-lab'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AchievementsRoute: typeof AchievementsRoute
+  ArcadeRoute: typeof ArcadeRoute
   ModulesRoute: typeof ModulesRoute
+  PatternLabRoute: typeof PatternLabRoute
   ProgressRoute: typeof ProgressRoute
+  TradeLabRoute: typeof TradeLabRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +130,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/achievements': {
+      id: '/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AchievementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arcade': {
+      id: '/arcade'
+      path: '/arcade'
+      fullPath: '/arcade'
+      preLoaderRoute: typeof ArcadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/modules': {
       id: '/modules'
       path: '/modules'
       fullPath: '/modules'
       preLoaderRoute: typeof ModulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pattern-lab': {
+      id: '/pattern-lab'
+      path: '/pattern-lab'
+      fullPath: '/pattern-lab'
+      preLoaderRoute: typeof PatternLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/progress': {
@@ -82,13 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trade-lab': {
+      id: '/trade-lab'
+      path: '/trade-lab'
+      fullPath: '/trade-lab'
+      preLoaderRoute: typeof TradeLabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AchievementsRoute: AchievementsRoute,
+  ArcadeRoute: ArcadeRoute,
   ModulesRoute: ModulesRoute,
+  PatternLabRoute: PatternLabRoute,
   ProgressRoute: ProgressRoute,
+  TradeLabRoute: TradeLabRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
