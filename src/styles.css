@@ -413,3 +413,4 @@ button { cursor: pointer; }
 .challenge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; }
 @media (max-width: 1000px) { .catalog-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .challenge { grid-template-columns: minmax(0, 1fr); } .catalog-grid, .catalog-grid.four { grid-template-columns: minmax(0, 1fr); } }
+.quiz-options.row { display: flex; flex-direction: row; } .quiz-options.row > button { width: auto; flex: 0 0 auto; justify-content: center; }
