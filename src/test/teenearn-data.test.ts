@@ -21,3 +21,20 @@ describe("Release 1 catalog", () => {
     expect(completionPercent(0, 0)).toBe(0);
   });
 });
+import { currentStreak, topicProgress, nextLesson, learningLevel } from "@/lib/teenearn-data";
+describe("Real learner progress", () => {
+  it("counts consecutive active days ending today or yesterday", () => {
+    expect(currentStreak(["2026-11-27", "2026-11-28", "2026-11-29"], "2026-11-29")).toBe(3);
+    expect(currentStreak(["2026-11-27", "2026-11-28"], "2026-11-29")).toBe(2);
+    expect(currentStreak(["2026-11-25"], "2026-11-29")).toBe(0);
+  });
+  it("starts a new learner at zero with the first lesson next", () => {
+    expect(topicProgress([]).every((t) => t.completed === 0)).toBe(true);
+    expect(nextLesson([])?.id).toBe("money-1");
+    expect(nextLesson(["money-1"])?.id).toBe("money-2");
+  });
+  it("levels up every 100 XP", () => {
+    expect(learningLevel(0)).toBe(1);
+    expect(learningLevel(240)).toBe(3);
+  });
+});
