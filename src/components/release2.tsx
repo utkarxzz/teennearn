@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLearner } from "@/hooks/use-learner";
 import { ArrowDownRight, ArrowUpRight, Award, BookOpen, CandlestickChart, Check, Coins, Gamepad2, LockKeyhole, RotateCcw, ShieldCheck, Trophy, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PageHeading, ProgressTrack } from "@/components/teenearn";
-import { academyChapters, budgetResult, BUDGET_TOTAL, buy, certificates, claimChallenge, companies, decisionScenarios, leaderboard, newSimAccount, patterns, portfolioValue, profitLoss, sell, STARTING_COINS, weeklyChallenges, type Candle, type SimAccount } from "@/lib/release2";
+import { academyChapters, budgetResult, BUDGET_TOTAL, buy, certificates, claimChallenge, companies, decisionScenarios, leaderboard, newSimAccount, nextCandle, patterns, portfolioValue, profitLoss, sell, STARTING_COINS, weeklyChallenges, type Candle, type SimAccount } from "@/lib/release2";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -16,13 +17,22 @@ export function CandleChart({ candles, label }: { candles: Candle[]; label: stri
 const SimNote = () => <div className="catalog-note"><ShieldCheck size={18} /><span>Simulation only · Fictional companies · Virtual coins with no cash value · Patterns describe the past and never guarantee what happens next.</span></div>;
 
 export function TradeLab() {
-  const [account, setAccount] = useState<SimAccount>(newSimAccount);
+  const { state, saveTrade } = useLearner();
+  const account: SimAccount = state?.trade ?? newSimAccount();
+  const setAccount = (a: SimAccount) => { void saveTrade(a); };
+  const [market, setMarket] = useState<Record<string, Candle[]>>(() => Object.fromEntries(companies.map((c) => [c.symbol, c.candles])));
+  const [live, setLive] = useState(true);
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => setMarket((m) => Object.fromEntries(Object.entries(m).map(([k, cs]) => [k, [...cs.slice(-19), nextCandle(cs.at(-1)!)]]))), 3000);
+    return () => clearInterval(t);
+  }, [live]);
   const [symbol, setSymbol] = useState(companies[0]!.symbol);
   const [qty, setQty] = useState(10);
   const [message, setMessage] = useState<string | null>(null);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const company = companies.find((c) => c.symbol === symbol) ?? companies[0]!;
-  const prices = Object.fromEntries(companies.map((c) => [c.symbol, c.candles.at(-1)?.c ?? 0]));
+  const prices = Object.fromEntries(companies.map((c) => [c.symbol, market[c.symbol]?.at(-1)?.c ?? 0]));
   const price = prices[company.symbol] ?? 0;
   const pl = profitLoss(account, prices);
   const trade = (side: "BUY" | "SELL") => { const r = side === "BUY" ? buy(account, symbol, price, qty) : sell(account, symbol, price, qty); if (r.ok) { setAccount(r.account); setMessage(`${side === "BUY" ? "Bought" : "Sold"} ${qty} ${symbol} at ${price} coins.`); } else setMessage(r.error); };
@@ -31,7 +41,7 @@ export function TradeLab() {
     <div className="stats-grid"><Stat icon={Wallet} label="Starting balance" value={fmt(STARTING_COINS)} /><Stat icon={Coins} label="Coins available" value={fmt(account.cash)} /><Stat icon={CandlestickChart} label="Portfolio value" value={fmt(portfolioValue(account, prices))} /><Stat icon={pl >= 0 ? ArrowUpRight : ArrowDownRight} label="Profit / loss" value={`${pl >= 0 ? "+" : ""}${fmt(pl)}`} /></div>
     <div className="progress-layout"><section>
       <div className="filter-tabs company-tabs" aria-label="Companies">{companies.map((c) => <Button key={c.symbol} variant="ghost" className={c.symbol === symbol ? "filter-tab selected" : "filter-tab"} onClick={() => setSymbol(c.symbol)}>{c.symbol}</Button>)}</div>
-      <article className="panel"><div className="section-heading"><div><h2>{company.name}</h2><span className="quiet-label">{company.sector} · fictional</span></div><strong className="price">{price} <span>coins</span></strong></div><CandleChart candles={company.candles} label={`${company.name} candlestick chart`} />
+      <article className="panel"><div className="section-heading"><div><h2>{company.name}</h2><span className="quiet-label">{company.sector} · fictional</span><Button variant="ghost" size="sm" onClick={() => setLive(!live)} aria-pressed={live}>{live && <span className="live-dot" />}{live ? "Live market · Pause" : "Paused · Resume"}</Button></div><strong className="price">{price} <span>coins</span></strong></div><CandleChart candles={market[company.symbol] ?? company.candles} label={`${company.name} candlestick chart`} />
         <div className="trade-row"><label className="qty-field">Shares<input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></label><Button onClick={() => trade("BUY")}>Buy</Button><Button variant="secondary" onClick={() => trade("SELL")}>Sell</Button></div>{message && <p className="trade-message" role="status">{message}</p>}</article>
       <div className="section-heading section-gap"><h2>BUY, WAIT or SKIP?</h2><span className="quiet-label">DECISION PRACTICE</span></div>
       {decisionScenarios.map((s) => <article className="panel scenario" key={s.symbol}><div><strong>{s.symbol}</strong><p>{s.prompt}</p></div><div className="quiz-options row">{(["BUY", "WAIT", "SKIP"] as const).map((o) => <Button key={o} size="sm" variant={choices[s.symbol] === o ? "secondary" : "outline"} onClick={() => setChoices({ ...choices, [s.symbol]: o })}>{o}</Button>)}</div>{choices[s.symbol] && <p className={choices[s.symbol] === s.best ? "answer-feedback correct" : "answer-feedback"}>{choices[s.symbol] === s.best ? "Thoughtful choice. " : `A stronger choice here is ${s.best}. `}{s.explain}</p>}</article>)}

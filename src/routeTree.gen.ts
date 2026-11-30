@@ -16,6 +16,7 @@ import { Route as ModulesRouteImport } from './routes/modules'
 import { Route as PatternLabRouteImport } from './routes/pattern-lab'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as TradeLabRouteImport } from './routes/trade-lab'
+import { Route as TutorRouteImport } from './routes/tutor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const TradeLabRoute = TradeLabRouteImport.update({
   path: '/trade-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutorRoute = TutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
   '/trade-lab': typeof TradeLabRoute
+  '/tutor': typeof TutorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
   '/trade-lab': typeof TradeLabRoute
+  '/tutor': typeof TutorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/pattern-lab': typeof PatternLabRoute
   '/progress': typeof ProgressRoute
   '/trade-lab': typeof TradeLabRoute
+  '/tutor': typeof TutorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/pattern-lab'
     | '/progress'
     | '/trade-lab'
+    | '/tutor'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/pattern-lab'
     | '/progress'
     | '/trade-lab'
+    | '/tutor'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/pattern-lab'
     | '/progress'
     | '/trade-lab'
+    | '/tutor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   PatternLabRoute: typeof PatternLabRoute
   ProgressRoute: typeof ProgressRoute
   TradeLabRoute: typeof TradeLabRoute
+  TutorRoute: typeof TutorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeLabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutor': {
+      id: '/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatternLabRoute: PatternLabRoute,
   ProgressRoute: ProgressRoute,
   TradeLabRoute: TradeLabRoute,
+  TutorRoute: TutorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

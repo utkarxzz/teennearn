@@ -6,3 +6,5 @@
 - [ ] Gmail (Google) sign-in.
 - [ ] Real data only: replace sample learner data with the signed-in learner's saved progress.
 - [ ] Credit "Manjari Rajpoot, age 13" in the app.
+- [ ] Live trading simulation (moving prices, saved to account).
+- [ ] Bitnoir AI tutor (one conversation, saved to account).

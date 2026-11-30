@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, ArrowRight, BookOpen, Bookmark, CandlestickChart, Check, CheckCircle2, ChevronRight, CircleHelp, Coins, Flame, Gamepad2, Globe2, GraduationCap, LayoutDashboard, ListFilter, LockKeyhole, LogOut, Medal, Search, ShieldCheck, Sparkles, Target, TrendingUp, Trophy, UserRound, Users, Zap } from "lucide-react";
+import { ArrowUpRight, ArrowRight, BookOpen, Bookmark, Bot, CandlestickChart, Download, Check, CheckCircle2, ChevronRight, CircleHelp, Coins, Flame, Gamepad2, Globe2, GraduationCap, LayoutDashboard, ListFilter, LockKeyhole, LogOut, Medal, Search, ShieldCheck, Sparkles, Target, TrendingUp, Trophy, UserRound, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { modules, completionPercent, lessons, topicProgress, nextLesson, currentStreak, learningLevel, weekActivity, type Lesson, type Module } from "@/lib/teenearn-data";
 import { LearnerProvider, useLearner } from "@/hooks/use-learner";
 import { lovable } from "@/integrations/lovable";
+import { useInstallPrompt } from "@/hooks/use-install";
 import wallet from "@/assets/money-wallet.png.asset.json";
 
 const icons = { academy: GraduationCap, quiz: Zap, profile: UserRound, home: LayoutDashboard, guardian: ShieldCheck, admin: Users, language: Globe2, platform: Sparkles };
@@ -20,6 +21,7 @@ const release2 = [
   { name: "Trade Lab", to: "/trade-lab" as const, icon: CandlestickChart },
   { name: "Pattern Lab", to: "/pattern-lab" as const, icon: Sparkles },
   { name: "Challenges", to: "/achievements" as const, icon: Trophy },
+  { name: "Bitnoir AI", to: "/tutor" as const, icon: Bot },
 ];
 export const CREDIT = "Created by Manjari Rajpoot, age 13";
 
@@ -55,7 +57,7 @@ function ShellInner({ children }: { children: ReactNode }) {
         <nav className="main-nav">{release2.map(link)}</nav>
         <div className="nav-label nav-spacer">YOUR COLLECTION</div>
         <Button variant="ghost" asChild><Link to="/modules" search={{ q: "", filter: "saved" }} className="nav-link"><Bookmark size={19} />Saved modules<span className="nav-count">{state?.savedModules.length ?? 0}</span></Link></Button>
-        <div className="sidebar-bottom"><Button variant="ghost" className="nav-link" onClick={() => setHelp(true)}><CircleHelp size={19} />Help & safety</Button><Button variant="ghost" className="nav-link" onClick={() => signOut()}><LogOut size={19} />Sign out</Button><div className="learner-account"><Avatar /><div>{name}<small>Level {learningLevel(state?.xp ?? 0)}</small></div></div></div>
+        <div className="sidebar-bottom"><InstallButton /><Button variant="ghost" className="nav-link" onClick={() => setHelp(true)}><CircleHelp size={19} />Help & safety</Button><Button variant="ghost" className="nav-link" onClick={() => signOut()}><LogOut size={19} />Sign out</Button><div className="learner-account"><Avatar /><div>{name}<small>Level {learningLevel(state?.xp ?? 0)}</small></div></div></div>
       </aside>
       <div className="main-shell"><header className="topbar"><span className="breadcrumb">Your learning space <ChevronRight size={14} /><strong>{[...nav, ...release2].find((item) => item.to === location.pathname)?.name ?? "Dashboard"}</strong></span><div className="topbar-actions"><span className="sample-tag"><Coins size={14} />{state?.coins ?? 0} coins</span><span className="language-tag"><Globe2 size={15} /> EN</span><Avatar small /></div></header><main className="main-content">{state ? children : <p className="muted-copy">Loading your progress…</p>}</main><footer className="app-footer"><span>{CREDIT}</span><span><ShieldCheck size={13} />Virtual rewards only · No real-money trading</span></footer></div>
     </div>
@@ -156,4 +158,11 @@ export function CatalogView({ query, filter, onChange }: { query: string; filter
   const saved = state?.savedModules ?? [];
   const visible = modules.filter((module) => (filter === "all" || module.category.toLowerCase() === filter || (filter === "saved" && saved.includes(module.id))) && `${module.name} ${module.description} ${module.topics.join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <><PageHeading eyebrow="BUILD YOUR FOUNDATION" title="A world of small beginnings." subtitle="Explore the modules in TeenEarn’s first release." /><div className="catalog-toolbar"><div className="filter-tabs" aria-label="Module filters">{["all", "learning", "platform", "saved"].map((item) => <Button key={item} variant="ghost" className={filter === item ? "filter-tab selected" : "filter-tab"} onClick={() => onChange(query, item)}>{item === "all" ? "All modules" : item === "learning" ? "Learning" : item === "platform" ? "Platform" : "Saved"}{item === "saved" && <span>{saved.length}</span>}</Button>)}</div><label className="search-field"><Search size={17} /><input aria-label="Search modules" placeholder="Find your next step…" value={query} onChange={(event) => onChange(event.target.value, filter)} /></label></div><div className="catalog-result-label"><span>{visible.length} modules</span><span><ListFilter size={13} />Release 1</span></div><div className="catalog-grid">{visible.map((module) => <ModuleCard key={module.id} module={module} />)}</div>{visible.length === 0 && <div className="empty-state"><Search size={30} /><h2>No modules found</h2><p>Try another topic or explore all modules.</p><Button variant="secondary" onClick={() => onChange("", "all")}>Clear filters <ArrowRight /></Button></div>}</>;
+}
+
+function InstallButton() {
+  const { canInstall, installed, install, ios } = useInstallPrompt();
+  const [tip, setTip] = useState(false);
+  if (installed) return null;
+  return <><Button variant="ghost" className="nav-link" onClick={() => (canInstall ? install() : setTip(true))}><Download size={19} />Install app</Button><Dialog open={tip} onOpenChange={setTip}><DialogContent><DialogTitle>Install TeenEarn</DialogTitle><DialogDescription>Add TeenEarn to your home screen to open it like an app.</DialogDescription><p className="text-sm text-muted-foreground">{ios ? "On iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”." : "Open the published app in Chrome or Edge, then choose “Install app” from the browser menu. (Installing isn’t available inside the editor preview.)"}</p></DialogContent></Dialog></>;
 }

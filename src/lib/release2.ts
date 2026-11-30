@@ -101,3 +101,12 @@ export const academyChapters = [
 export const leaderboard = [
   { alias: "CleverOtter", xp: 2140 }, { alias: "BrightComet", xp: 1880 }, { alias: "QuietMaple", xp: 1510 }, { alias: "You (SwiftFalcon)", xp: 1240 }, { alias: "LuckyPebble", xp: 990 },
 ];
+
+/** Next simulated candle: opens at the last close and moves at most `maxMove` (fraction) either way. rand in [0,1). */
+export function nextCandle(prev: Candle, rand: () => number = Math.random, maxMove = 0.03): Candle {
+  const o = prev.c;
+  const c = Math.max(1, Math.round(o * (1 + (rand() * 2 - 1) * maxMove)));
+  const h = Math.max(o, c) + Math.round(rand() * 2);
+  const l = Math.max(1, Math.min(o, c) - Math.round(rand() * 2));
+  return { o, h, l, c };
+}

@@ -8,6 +8,13 @@
       "when": 1795926216569,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796003454880,
+      "tag": "0001_create_tutor_messages",
+      "breakpoints": true
     }
   ]
 }
